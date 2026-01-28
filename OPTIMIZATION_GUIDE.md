@@ -1,4 +1,4 @@
-# Руководство по оптимизации L2TP IPSec Tunnel Restore
+# Руководство по оптимизации L2TP Tunnel Restore (без IPSec)
 
 ## Общие рекомендации по оптимизации
 
@@ -184,7 +184,6 @@ cat > /etc/apparmor.d/opt.l2tp-tunnel.bin << 'EOF'
   /usr/bin/ip ix,
   /usr/bin/ping ix,
   /usr/sbin/iptables ix,
-  /usr/sbin/ipsec ix,
   /usr/sbin/xl2tpd ix,
   /usr/bin/systemctl ix,
   

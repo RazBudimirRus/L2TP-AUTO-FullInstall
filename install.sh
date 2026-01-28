@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Скрипт установки L2TP IPSec Tunnel Restore
+# Скрипт установки L2TP Tunnel Restore (без IPSec)
 # Автор: PROJECT7
 # Версия: 1.0
 
@@ -55,8 +55,8 @@ check_dependencies() {
     
     local missing_deps=()
     
-    # Проверяем необходимые команды
-    local required_commands=("systemctl" "ip" "ping" "iptables" "ipsec" "xl2tpd")
+    # Проверяем необходимые команды (L2TP-only: ipsec/strongswan не требуются)
+    local required_commands=("systemctl" "ip" "ping" "iptables")
     
     for cmd in "${required_commands[@]}"; do
         if ! command -v "$cmd" >/dev/null 2>&1; then
@@ -64,10 +64,15 @@ check_dependencies() {
         fi
     done
     
+    # xl2tpd — отдельно, т.к. это демон, а не команда в PATH
+    if ! systemctl list-unit-files | grep -q 'xl2tpd.service'; then
+        log "WARN" "Служба xl2tpd не установлена. Установите: apt install -y xl2tpd"
+    fi
+    
     if [[ ${#missing_deps[@]} -gt 0 ]]; then
         log "ERROR" "Отсутствуют необходимые зависимости: ${missing_deps[*]}"
         log "INFO" "Установите их с помощью:"
-        log "INFO" "  apt update && apt install -y strongswan xl2tpd iptables-persistent"
+        log "INFO" "  apt update && apt install -y xl2tpd iptables-persistent netfilter-persistent"
         exit 1
     fi
     
@@ -279,7 +284,7 @@ show_info() {
 
 # Основная функция
 main() {
-    log "INFO" "=== Установка L2TP IPSec Tunnel Restore ==="
+    log "INFO" "=== Установка L2TP Tunnel Restore (без IPSec) ==="
     
     check_root
     check_dependencies

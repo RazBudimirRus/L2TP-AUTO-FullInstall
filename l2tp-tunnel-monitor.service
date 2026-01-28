@@ -1,5 +1,5 @@
 [Unit]
-Description=L2TP IPSec Tunnel Monitor Service
+Description=L2TP Tunnel Monitor Service (без IPSec)
 Documentation=https://github.com/your-repo/PROJECT7
 After=l2tp-tunnel-restore.service
 Wants=l2tp-tunnel-restore.service

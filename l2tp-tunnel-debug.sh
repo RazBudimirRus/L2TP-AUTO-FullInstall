@@ -66,7 +66,7 @@ show_header() {
 check_service_status() {
     log "INFO" "=== Проверка статуса сервисов ==="
     
-    local services=("l2tp-tunnel-restore.service" "l2tp-tunnel-monitor.service" "ipsec.service" "xl2tpd.service")
+    local services=("l2tp-tunnel-restore.service" "l2tp-tunnel-monitor.service" "xl2tpd.service")
     
     for service in "${services[@]}"; do
         echo -e "${BLUE}Статус сервиса: $service${NC}"
@@ -98,10 +98,6 @@ check_systemd_logs() {
     
     echo -e "${BLUE}Логи сервиса l2tp-tunnel-monitor.service:${NC}"
     journalctl -u l2tp-tunnel-monitor.service --no-pager -l --since "1 hour ago" | tail -20
-    echo
-    
-    echo -e "${BLUE}Логи сервиса ipsec.service:${NC}"
-    journalctl -u ipsec.service --no-pager -l --since "1 hour ago" | tail -20
     echo
     
     echo -e "${BLUE}Логи сервиса xl2tpd.service:${NC}"

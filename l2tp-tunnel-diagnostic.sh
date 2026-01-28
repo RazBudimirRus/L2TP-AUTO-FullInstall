@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# L2TP IPSec Tunnel Quick Diagnostic
-# Скрипт быстрой диагностики состояния туннеля
+# L2TP Tunnel Quick Diagnostic (без IPSec)
+# Скрипт быстрой диагностики состояния L2TP туннеля
 # Автор: PROJECT7
 # Версия: 1.0
 
@@ -59,7 +59,7 @@ log() {
 
 # Функция проверки служб
 check_services() {
-    local services=("ipsec" "xl2tpd")
+    local services=("xl2tpd")
     local all_ok=true
     
     for service in "${services[@]}"; do
@@ -162,12 +162,7 @@ collect_network_info() {
 
 # Функция сбора информации о туннеле
 collect_tunnel_info() {
-    log "INFO" "=== Информация о туннеле ==="
-    
-    # Статус ipsec
-    echo "Статус ipsec:" >> "$OUTPUT_FILE"
-    ipsec status 2>/dev/null >> "$OUTPUT_FILE" || echo "ipsec status недоступен" >> "$OUTPUT_FILE"
-    echo "" >> "$OUTPUT_FILE"
+    log "INFO" "=== Информация о туннеле (L2TP-only, без IPSec) ==="
     
     # Статус xl2tpd
     echo "Статус xl2tpd:" >> "$OUTPUT_FILE"
@@ -218,8 +213,8 @@ generate_report() {
     log "INFO" "Генерируем отчет: $report_file"
     
     cat > "$report_file" << EOF
-L2TP IPSec Tunnel Diagnostic Report
-==================================
+L2TP Tunnel Diagnostic Report (без IPSec)
+=========================================
 Дата: $timestamp
 Сервер: $(hostname)
 Пользователь: $(whoami)
@@ -257,7 +252,7 @@ EOF
 
 # Основная функция
 main() {
-    echo -e "${BLUE}L2TP IPSec Tunnel Quick Diagnostic${NC}"
+    echo -e "${BLUE}L2TP Tunnel Quick Diagnostic (без IPSec)${NC}"
     echo -e "${BLUE}===================================${NC}"
     echo
     

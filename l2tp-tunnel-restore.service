@@ -1,9 +1,9 @@
 [Unit]
-Description=L2TP IPSec Tunnel Restore Service
+Description=L2TP Tunnel Restore Service (без IPSec)
 Documentation=https://github.com/RazBudimirRus/L2TP-Useful-auto
 After=network.target network-online.target
 Wants=network-online.target
-Requires=ipsec.service xl2tpd.service
+Requires=xl2tpd.service
 
 [Service]
 Type=oneshot

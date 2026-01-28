@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Скрипт удаления L2TP IPSec Tunnel Restore
+# Скрипт удаления L2TP Tunnel Restore (без IPSec)
 # Автор: PROJECT7
 # Версия: 1.0
 
@@ -123,7 +123,7 @@ restore_iptables() {
 # Функция подтверждения удаления
 confirm_removal() {
     echo
-    log "WARN" "Это действие удалит L2TP IPSec Tunnel Restore и все связанные файлы."
+    log "WARN" "Это действие удалит L2TP Tunnel Restore и все связанные файлы."
     log "WARN" "Сервисы будут остановлены и отключены."
     echo
     read -p "Вы уверены, что хотите продолжить? (y/N): " -n 1 -r
@@ -150,7 +150,7 @@ show_removal_info() {
 
 # Основная функция
 main() {
-    log "INFO" "=== Удаление L2TP IPSec Tunnel Restore ==="
+    log "INFO" "=== Удаление L2TP Tunnel Restore ==="
     
     check_root
     show_removal_info
@@ -163,7 +163,7 @@ main() {
     restore_iptables
     
     log "INFO" "=== Удаление завершено успешно ==="
-    log "INFO" "L2TP IPSec Tunnel Restore полностью удален из системы"
+    log "INFO" "L2TP Tunnel Restore полностью удален из системы"
 }
 
 # Запуск основной функции

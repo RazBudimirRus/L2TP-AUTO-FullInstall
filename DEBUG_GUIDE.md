@@ -15,7 +15,7 @@ sudo /opt/l2tp-tunnel/quick-check.sh
 
 ```bash
 # Полная диагностика с отчетом
-sudo /opt/lmp-tunnel/l2tp-tunnel-debug.sh
+sudo /opt/l2tp-tunnel/l2tp-tunnel-debug.sh
 ```
 
 ## 📋 Частые проблемы и решения
@@ -63,13 +63,11 @@ ping -c 5 78.107.255.229
 
 ### 5. Зависимые сервисы не запущены
 
-**Проблема:** ipsec или xl2tpd не запущены
+**Проблема:** xl2tpd не запущен (L2TP-only, ipsec не используется)
 
 **Решение:**
 ```bash
-sudo systemctl start ipsec
 sudo systemctl start xl2tpd
-sudo systemctl enable ipsec
 sudo systemctl enable xl2tpd
 ```
 
@@ -94,7 +92,6 @@ sudo bash /opt/l2tp-tunnel/install.sh
 ```bash
 sudo systemctl status l2tp-tunnel-restore.service
 sudo systemctl status l2tp-tunnel-monitor.service
-sudo systemctl status ipsec.service
 sudo systemctl status xl2tpd.service
 ```
 
@@ -180,7 +177,7 @@ sudo /opt/l2tp-tunnel/l2tp-tunnel-debug.sh
    lsb_release -a
    
    # Проверка установленных пакетов
-   dpkg -l | grep -E "(strongswan|xl2tpd|iptables)"
+   dpkg -l | grep -E "(xl2tpd|iptables)"
    ```
 
 3. **Обращение за помощью:**

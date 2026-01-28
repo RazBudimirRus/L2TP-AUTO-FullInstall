@@ -1,4 +1,4 @@
-# Быстрый старт - L2TP IPSec Tunnel Restore
+# Быстрый старт - L2TP Tunnel Restore (без IPSec)
 
 ## 🚀 Установка за 5 минут
 
@@ -8,8 +8,8 @@
 # Обновляем систему
 sudo apt update && sudo apt upgrade -y
 
-# Устанавливаем зависимости
-sudo apt install -y strongswan xl2tpd iptables-persistent netfilter-persistent
+# Устанавливаем зависимости (L2TP-only: strongswan не требуется)
+sudo apt install -y xl2tpd iptables-persistent netfilter-persistent
 ```
 
 ### 2. Установка скрипта
@@ -161,12 +161,10 @@ sudo /opt/l2tp-tunnel/l2tp-tunnel-diagnostic.sh --report
 
 ### Проблема: Туннель не поднимается
 ```bash
-# Проверяем службы
-sudo systemctl status ipsec
+# Проверяем службу xl2tpd (L2TP-only, ipsec не используется)
 sudo systemctl status xl2tpd
 
-# Перезапускаем службы
-sudo systemctl restart ipsec
+# Перезапускаем службу
 sudo systemctl restart xl2tpd
 
 # Запускаем туннель вручную
@@ -267,6 +265,6 @@ sudo systemctl daemon-reload
 
 ---
 
-**Готово!** Ваш L2TP IPSec туннель теперь будет автоматически восстанавливаться после перезагрузки сервера. 🎉
+**Готово!** Ваш L2TP туннель (без IPSec) будет автоматически восстанавливаться после перезагрузки сервера. 🎉
 
 

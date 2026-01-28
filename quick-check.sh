@@ -18,7 +18,7 @@ echo
 
 # Проверка статуса сервисов
 echo -e "${BLUE}1. Статус сервисов:${NC}"
-services=("l2tp-tunnel-restore" "l2tp-tunnel-monitor" "ipsec" "xl2tpd")
+services=("l2tp-tunnel-restore" "l2tp-tunnel-monitor" "xl2tpd")
 for service in "${services[@]}"; do
     if systemctl is-active --quiet "$service.service"; then
         echo -e "${GREEN}✓ $service.service - активен${NC}"

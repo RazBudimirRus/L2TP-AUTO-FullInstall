@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# L2TP IPSec Tunnel Status Checker
-# Интерактивный скрипт проверки состояния туннеля
+# L2TP Tunnel Status Checker (без IPSec)
+# Интерактивный скрипт проверки состояния L2TP туннеля
 # Автор: PROJECT7
 # Версия: 1.0
 
@@ -68,7 +68,7 @@ log() {
 show_header() {
     clear
     echo -e "${WHITE}╔══════════════════════════════════════════════════════════════╗${NC}"
-    echo -e "${WHITE}║${NC} ${CYAN}L2TP IPSec Tunnel Status Checker${NC} ${WHITE}                              ║${NC}"
+    echo -e "${WHITE}║${NC} ${CYAN}L2TP Tunnel Status Checker (без IPSec)${NC} ${WHITE}                      ║${NC}"
     echo -e "${WHITE}║${NC} ${PURPLE}Интерактивная проверка состояния туннеля${NC} ${WHITE}                    ║${NC}"
     echo -e "${WHITE}╚══════════════════════════════════════════════════════════════╝${NC}"
     echo
@@ -95,7 +95,7 @@ show_menu() {
 check_services() {
     log "STATUS" "=== Проверка служб ==="
     
-    local services=("ipsec" "xl2tpd")
+    local services=("xl2tpd")
     local all_active=true
     
     for service in "${services[@]}"; do
@@ -251,8 +251,7 @@ view_logs() {
     echo -e "${GREEN}3.${NC} Лог проверок здоровья"
     echo -e "${GREEN}4.${NC} Systemd логи восстановления"
     echo -e "${GREEN}5.${NC} Systemd логи мониторинга"
-    echo -e "${GREEN}6.${NC} Логи ipsec"
-    echo -e "${GREEN}7.${NC} Логи xl2tpd"
+    echo -e "${GREEN}6.${NC} Логи xl2tpd"
     echo -e "${GREEN}0.${NC} Назад"
     echo
     
@@ -280,10 +279,6 @@ view_logs() {
             journalctl -u l2tp-tunnel-monitor.service --no-pager -l | tail -20
             ;;
         6)
-            echo -e "${BLUE}Логи ipsec:${NC}"
-            journalctl -u ipsec.service --no-pager -l | tail -20
-            ;;
-        7)
             echo -e "${BLUE}Логи xl2tpd:${NC}"
             journalctl -u xl2tpd.service --no-pager -l | tail -20
             ;;
@@ -332,12 +327,7 @@ quick_diagnosis() {
     
     local issues=0
     
-    # Проверяем службы
-    if ! systemctl is-active --quiet ipsec; then
-        log "ERROR" "✗ Служба ipsec неактивна"
-        issues=$((issues + 1))
-    fi
-    
+    # Проверяем службу xl2tpd (L2TP-only, ipsec не используется)
     if ! systemctl is-active --quiet xl2tpd; then
         log "ERROR" "✗ Служба xl2tpd неактивна"
         issues=$((issues + 1))

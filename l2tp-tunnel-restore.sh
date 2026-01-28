@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# L2TP IPSec Tunnel Restore Script
-# Автоматическое восстановление L2TP IPSec туннеля после перезагрузки сервера
+# L2TP Tunnel Restore Script (без IPSec)
+# Автоматическое восстановление L2TP туннеля после перезагрузки сервера (L2TP-only, совместимо с блокировкой IPSec)
 # Автор: PROJECT7
-# Версия: 1.0
+# Версия: 2.0
 
 set -euo pipefail
 
@@ -150,21 +150,7 @@ check_and_restart_service() {
     return 1
 }
 
-# Функция поднятия IPSec туннеля
-start_ipsec_tunnel() {
-    log "INFO" "Поднимаем IPSec туннель"
-    
-    if command -v ipsec >/dev/null 2>&1; then
-        ipsec up l2tp-client
-    log "INFO" "IPSec туннель поднят, ждем 10 секунд для стабилизации"
-    sleep 10
-    else
-        log "ERROR" "Команда ipsec не найдена"
-        return 1
-    fi
-}
-
-# Функция запуска L2TP туннеля
+# Функция запуска L2TP туннеля (L2TP-only, без IPSec)
 start_l2tp_tunnel() {
     log "INFO" "Запускаем L2TP туннель"
     
@@ -346,7 +332,7 @@ save_iptables_rules() {
 
 # Основная функция
 main() {
-    log "INFO" "=== Запуск восстановления L2TP IPSec туннеля ==="
+    log "INFO" "=== Запуск восстановления L2TP туннеля (без IPSec) ==="
     
     check_root
     load_config
@@ -357,53 +343,36 @@ main() {
         exit 1
     fi
     
-    local exit_code=0
-    
-    # Шаг 1: Проверяем и перезапускаем службы
-    log "INFO" "Шаг 1: Проверка служб"
-    if ! check_and_restart_service "ipsec"; then
-        exit_code=1
-    fi
-    
+    # Шаг 1: Проверяем и перезапускаем службу xl2tpd (L2TP-only, ipsec не используется)
+    log "INFO" "Шаг 1: Проверка службы xl2tpd"
     if ! check_and_restart_service "xl2tpd"; then
-        exit_code=1
-    fi
-    
-    if [[ $exit_code -ne 0 ]]; then
-        log "ERROR" "Не удалось запустить необходимые службы"
-        exit $exit_code
-    fi
-    
-    # Шаг 2: Поднимаем IPSec туннель
-    log "INFO" "Шаг 2: Поднятие IPSec туннеля"
-    if ! start_ipsec_tunnel; then
-        log "ERROR" "Не удалось поднять IPSec туннель"
+        log "ERROR" "Не удалось запустить xl2tpd"
         exit 1
     fi
     
-    # Шаг 3: Запускаем L2TP туннель
-    log "INFO" "Шаг 3: Запуск L2TP туннеля"
+    # Шаг 2: Запускаем L2TP туннель
+    log "INFO" "Шаг 2: Запуск L2TP туннеля"
     if ! start_l2tp_tunnel; then
         log "ERROR" "Не удалось запустить L2TP туннель"
         exit 1
     fi
     
-    # Шаг 4: Проверяем интерфейс
-    log "INFO" "Шаг 4: Проверка интерфейса туннеля"
+    # Шаг 3: Проверяем интерфейс
+    log "INFO" "Шаг 3: Проверка интерфейса туннеля"
     if ! check_tunnel_interface; then
         log "ERROR" "Проблемы с интерфейсом туннеля"
         exit 1
     fi
     
-    # Шаг 5: Тестируем связность
-    log "INFO" "Шаг 5: Тестирование связности"
+    # Шаг 4: Тестируем связность
+    log "INFO" "Шаг 4: Тестирование связности"
     if ! test_tunnel_connectivity; then
         log "ERROR" "Проблемы со связностью туннеля"
         exit 1
     fi
     
-    # Шаг 6: Проверяем маршруты и iptables
-    log "INFO" "Шаг 6: Проверка маршрутов и iptables"
+    # Шаг 5: Проверяем маршруты и iptables
+    log "INFO" "Шаг 5: Проверка маршрутов и iptables"
     if ! check_and_add_route; then
         log "ERROR" "Проблемы с маршрутизацией"
         exit 1

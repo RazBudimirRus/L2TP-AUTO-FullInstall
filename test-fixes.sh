@@ -60,10 +60,10 @@ if [[ -f /opt/l2tp-tunnel/tunnel-config.conf ]]; then
         echo -e "${YELLOW}⚠ Параметр L2TP_INTERFACE_WAIT_TIME не найден${NC}"
     fi
     
-    if grep -q "IPSEC_STABILIZATION_DELAY=10" /opt/l2tp-tunnel/tunnel-config.conf; then
-        echo -e "${GREEN}✓ Новый параметр IPSEC_STABILIZATION_DELAY найден${NC}"
+    if grep -q "L2TP_SERVER_IP=" /opt/l2tp-tunnel/tunnel-config.conf; then
+        echo -e "${GREEN}✓ Параметр L2TP сервера настроен${NC}"
     else
-        echo -e "${YELLOW}⚠ Параметр IPSEC_STABILIZATION_DELAY не найден${NC}"
+        echo -e "${YELLOW}⚠ Параметр L2TP_SERVER_IP не найден (L2TP-only режим)${NC}"
     fi
 else
     echo -e "${RED}✗ Конфигурационный файл не найден${NC}"
