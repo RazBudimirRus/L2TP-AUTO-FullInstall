@@ -1,4 +1,6 @@
-# L2TP Tunnel Restore (без IPSec)
+# L2TP Tunnel Restore (без IPSec) — PROJECT11
+
+**PROJECT11** — ветка с **интерактивным установщиком**: параметры сети и учётная запись L2TP задаются в диалоге при установке. Остальная логика как в PROJECT7.
 
 Автоматическое восстановление L2TP туннеля после перезагрузки сервера Ubuntu. **Режим L2TP-only** — без IPSec, совместим с блокировкой IPSec со стороны РКН. Подключение к MikroTik только по L2TP.
 
@@ -29,7 +31,7 @@
 ## Структура проекта
 
 ```
-PROJECT7/
+PROJECT11/
 ├── l2tp-tunnel-restore.sh      # Основной скрипт восстановления
 ├── l2tp-tunnel-monitor.sh      # Скрипт мониторинга
 ├── l2tp-tunnel-status.sh       # Интерактивная проверка состояния
@@ -39,7 +41,7 @@ PROJECT7/
 ├── tunnel-config.conf          # Конфигурационный файл
 ├── l2tp-tunnel-restore.service # Systemd сервис восстановления
 ├── l2tp-tunnel-monitor.service # Systemd сервис мониторинга
-├── install.sh                  # Скрипт установки
+├── install.sh                  # Интерактивный скрипт установки (вопросы при установке)
 ├── uninstall.sh                # Скрипт удаления
 ├── README.md                   # Документация
 ├── QUICK_START.md              # Быстрый старт
@@ -59,20 +61,31 @@ PROJECT7/
 
 ## Быстрая установка
 
-1. **Скачайте проект:**
+1. **Скачайте проект** (или скопируйте папку PROJECT11):
    ```bash
-   git clone <your-repo-url>
-   cd PROJECT7
+   # если клонируете репо — перейдите в папку PROJECT11 после клонирования
+   cd PROJECT11
    ```
 
-2. **Запустите установку:**
+2. **Запустите установку** — скрипт задаст параметры в диалоге:
    ```bash
    sudo bash install.sh
    ```
+   Вводятся:
+   - **Адрес сервера L2TP** (IP или домен)
+   - **Имя и пароль пользователя L2TP** (учётная запись на сервере)
+   - **IP шлюза в туннеле** (сторона сервера VPN, например 172.20.179.1)
+   - **Целевая сеть за туннелем** (например 192.168.179.0/24)
 
-3. **Настройте конфигурацию:**
+   Установщик создаёт `/opt/l2tp-tunnel/tunnel-config.conf`, `/etc/xl2tpd/xl2tpd.conf` и `/etc/ppp/options.xl2tpd`.    Пароль хранится только в `options.xl2tpd` (chmod 600).
+
+   **Неинтерактивная установка** (скрипты/CI):  
+   `L2TP_INSTALL_NONINTERACTIVE=1 L2TP_SERVER=78.107.255.229 L2TP_USER=myuser L2TP_PASSWORD=... TUNNEL_GATEWAY=172.20.179.1 TARGET_NETWORK=192.168.179.0/24 sudo bash install.sh --non-interactive`
+
+3. **При необходимости измените конфигурацию:**
    ```bash
    sudo nano /opt/l2tp-tunnel/tunnel-config.conf
+   # учётные данные L2TP — в /etc/ppp/options.xl2tpd и /etc/xl2tpd/xl2tpd.conf
    ```
 
 4. **Запустите сервисы:**

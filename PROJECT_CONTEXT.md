@@ -1,4 +1,6 @@
-# PROJECT7 - L2TP Tunnel Restore (без IPSec) - Контекст разработки
+# PROJECT11 - L2TP Tunnel Restore (без IPSec) - Контекст разработки
+
+**PROJECT11** — копия PROJECT7 с интерактивным установщиком (вопросы при установке: адрес L2TP, пользователь/пароль, адресация в туннеле). Остальная логика и скрипты те же.
 
 ## Текущий режим: L2TP-only (v2.0)
 
@@ -126,6 +128,14 @@
 - Зависимости установки: xl2tpd, iptables-persistent (strongswan не нужен)
 - Обновлены все скрипты диагностики и документация
 
+#### Этап 7: Интерактивная установка (PROJECT11)
+Установщик переведён на диалог «вопрос — ответ»:
+1. **Адрес сервера L2TP** (IP или домен) — с разрешением домена в IP
+2. **Пользователь и пароль L2TP** — учётная запись на сервере; пароль хранится только в `/etc/ppp/options.xl2tpd` (chmod 600)
+3. **IP-адресация в туннеле:** IP шлюза (сторона сервера VPN) и целевая сеть за туннелем
+
+Установщик создаёт: `/opt/l2tp-tunnel/tunnel-config.conf`, `/etc/xl2tpd/xl2tpd.conf`, `/etc/ppp/options.xl2tpd`. При повторной установке можно выбрать «Использовать существующие параметры». Режим `--non-interactive` и переменные окружения (L2TP_SERVER, L2TP_USER, L2TP_PASSWORD, TUNNEL_GATEWAY, TARGET_NETWORK) поддерживаются.
+
 ### Технические детали
 
 #### Конфигурация по умолчанию
@@ -199,7 +209,7 @@ sudo /opt/l2tp-tunnel/quick-check.sh
 
 ### Контекст для будущих сессий
 При работе с проектом в будущем:
-1. Проект находится в директории PROJECT7
+1. **PROJECT11** — локальная папка с интерактивным установщиком (скопирована из PROJECT7). На сервере можно развернуть из папки PROJECT11 или из клона репо, перейдя в нужную ветку/папку.
 2. Основные файлы установлены в /opt/l2tp-tunnel/
 3. Конфигурация настраивается в tunnel-config.conf
 4. Сервисы управляются через systemctl
@@ -208,7 +218,45 @@ sudo /opt/l2tp-tunnel/quick-check.sh
 7. Инструменты диагностики: l2tp-tunnel-debug.sh, quick-check.sh
 8. Руководство по диагностике: DEBUG_GUIDE.md
 
+### Развёртывание и обновление на сервере (контекст запроса)
+
+**Путь к репозиторию на сервере:** `/home/razbudimir/L2TP_AUTO/L2TP-Useful-auto`  
+Репо уже связан с `origin` (ветка `main`). Рабочие файлы после установки копируются в `/opt/l2tp-tunnel/`.
+
+**Обновление из Git (подтянуть актуальную ветку):**
+```bash
+cd /home/razbudimir/L2TP_AUTO/L2TP-Useful-auto
+git pull
+# или явно: git pull origin main
+```
+
+**Первичная установка или обновление после pull:**
+```bash
+cd /home/razbudimir/L2TP_AUTO/L2TP-Useful-auto
+sudo bash install.sh
+```
+
+**При необходимости — перезапуск сервисов после обновления:**
+```bash
+sudo systemctl restart l2tp-tunnel-restore.service
+sudo systemctl restart l2tp-tunnel-monitor.service
+```
+
+**Опционально перед обновлением (остановить старую версию и ipsec):**
+```bash
+sudo systemctl stop l2tp-tunnel-restore.service l2tp-tunnel-monitor.service
+sudo systemctl stop ipsec.service 2>/dev/null || true
+sudo systemctl disable ipsec.service 2>/dev/null || true
+```
+
+**Проверка после установки/обновления:**
+```bash
+sudo systemctl status l2tp-tunnel-restore.service l2tp-tunnel-monitor.service xl2tpd.service
+sudo /opt/l2tp-tunnel/quick-check.sh
+```
+
 ### Последние изменения
+- В PROJECT_CONTEXT добавлен раздел «Развёртывание и обновление на сервере»: путь `/home/razbudimir/L2TP_AUTO/L2TP-Useful-auto`, команды `git pull`, `install.sh`, перезапуск сервисов
 - **v2.0 — переход на L2TP-only (без IPSec):** удалены strongswan/ipsec, только xl2tpd
 - Добавлены интерактивные инструменты диагностики
 - Изменен интервал проверки на 45 секунд
